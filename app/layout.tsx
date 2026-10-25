@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import "./globals.css";
 import Providers from "./providers";
 import Header from "@/components/site/header";
 import Footer from "@/components/site/footer";
-import type { Locale } from "@/lib/i18n/context";
+
+// Content is edited live from the admin panel (stocks, news, offers, settings),
+// so every page must render per-request instead of being frozen at build time.
+export const dynamic = "force-dynamic";
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -33,18 +35,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const cookieStore = await cookies();
-  const initialLocale = (cookieStore.get("locale")?.value as Locale) || "ar";
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang={initialLocale}
-      dir={initialLocale === "ar" ? "rtl" : "ltr"}
-      className="h-full antialiased"
-    >
+    <html lang="ar" dir="rtl" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
-        <Providers initialLocale={initialLocale}>
+        <Providers>
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

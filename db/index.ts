@@ -16,8 +16,7 @@ const client =
   global.__pg__ ??
   postgres(process.env.DATABASE_URL, {
     ssl: process.env.DATABASE_URL.includes("localhost") ? false : "require",
-    max: 1,
-    connect_timeout: 20,
+    max: 10,
   });
 
 if (process.env.NODE_ENV !== "production") global.__pg__ = client;

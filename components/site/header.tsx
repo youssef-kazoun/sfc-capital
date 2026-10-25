@@ -3,22 +3,19 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
-import { useI18n } from "@/lib/i18n/context";
-import LanguageSwitcher from "./language-switcher";
 import { Menu, X, TrendingUp } from "lucide-react";
 
 export default function Header() {
   const { data: session } = useSession();
-  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   const links = [
     { href: "/services", label: "خدماتنا" },
-    { href: "/markets", label: t.nav.markets },
-    { href: "/news", label: t.nav.news },
-    { href: "/recommendations", label: t.nav.recommendations },
-    { href: "/calculators", label: t.nav.calculators },
-    { href: "/packages", label: t.nav.packages },
+    { href: "/markets", label: "الأسواق" },
+    { href: "/news", label: "الأخبار" },
+    { href: "/recommendations", label: "التوصيات" },
+    { href: "/calculators", label: "الحاسبات" },
+    { href: "/packages", label: "الباقات" },
   ];
 
   return (
@@ -49,32 +46,31 @@ export default function Header() {
             >
               جرّبها مجانًا
             </Link>
-            <LanguageSwitcher />
             {session?.user ? (
               <>
                 <Link
                   href="/dashboard"
                   className="text-sm font-medium text-ink hover:text-gold"
                 >
-                  {t.nav.dashboard}
+                  لوحة التحكم
                 </Link>
                 <button
                   onClick={() => signOut({ callbackUrl: "/" })}
                   className="text-sm text-ink/60 hover:text-loss"
                 >
-                  {t.nav.logout}
+                  تسجيل الخروج
                 </button>
               </>
             ) : (
               <>
                 <Link href="/login" className="text-sm text-ink/80 hover:text-ink">
-                  {t.nav.login}
+                  تسجيل الدخول
                 </Link>
                 <Link
                   href="/register"
                   className="rounded-sm bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-gold hover:text-ink transition-colors"
                 >
-                  {t.nav.register}
+                  إنشاء حساب
                 </Link>
               </>
             )}
@@ -96,13 +92,12 @@ export default function Header() {
               جرّبها مجانًا
             </Link>
             <div className="flex items-center justify-between pt-3 border-t border-line">
-              <LanguageSwitcher />
-              {session?.user ? (
-                <Link href="/dashboard" className="text-sm font-medium">{t.nav.dashboard}</Link>
+                {session?.user ? (
+                <Link href="/dashboard" className="text-sm font-medium">لوحة التحكم</Link>
               ) : (
                 <div className="flex gap-4">
-                  <Link href="/login" className="text-sm">{t.nav.login}</Link>
-                  <Link href="/register" className="text-sm font-medium text-gold">{t.nav.register}</Link>
+                  <Link href="/login" className="text-sm">تسجيل الدخول</Link>
+                  <Link href="/register" className="text-sm font-medium text-gold">إنشاء حساب</Link>
                 </div>
               )}
             </div>

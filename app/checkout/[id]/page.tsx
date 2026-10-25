@@ -50,7 +50,7 @@ export default async function CheckoutPage({
         description={`${pkg.name} — SFC Capital (${subscription.billingCycle})`}
       />
       <p className="text-xs text-slate mt-4 text-center">
-        الدفع مؤمَّن عبر Moyasar، بوابة دفع مرخّصة من البنك المركزي السعودي (ساما).
+        الدفع مؤمَّن عبر ميسّر، بوابة دفع مرخّصة من البنك المركزي السعودي (ساما).
       </p>
     </div>
   );

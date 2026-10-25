@@ -52,7 +52,7 @@ export default function AdminPackagesPage() {
     <div>
       <h1 className="font-display text-2xl text-ink mb-2">إدارة الباقات</h1>
       <p className="text-sm text-slate mb-6">
-        السعر بالدولار للعرض فقط. <strong>السعر بالريال السعودي هو المبلغ الفعلي الذي يُخصم عبر Moyasar</strong> —
+        السعر بالدولار للعرض فقط. <strong>السعر بالريال السعودي هو المبلغ الفعلي الذي يُخصم عبر بوابة الدفع (ميسّر)</strong> —
         لازم تحطه قبل ما تقدر الباقة تتفعّل بدفع حقيقي.
       </p>
 

@@ -2,12 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { Button, Input, Select, Textarea, Card } from "@/components/ui/primitives";
+import { Plus, Trash2 } from "lucide-react";
 
 interface SettingField {
   key: string;
   label: string;
   placeholder?: string;
-  type?: "text" | "boolean" | "textarea";
+  type?: "text" | "boolean";
+}
+
+interface ListItemField {
+  key: string;
+  label: string;
+  multiline?: boolean;
 }
 
 const GENERAL_FIELDS: SettingField[] = [
@@ -36,23 +43,87 @@ const SOCIAL_FIELDS: SettingField[] = [
   { key: "linkedin_url", label: "رابط لينكدإن" },
 ];
 
-const OFFERS_FIELD: SettingField = {
-  key: "special_offers",
-  label: 'العروض الخاصة (JSON — مصفوفة من {"title","description","badge"})',
-  type: "textarea",
-};
+const OFFER_FIELDS: ListItemField[] = [
+  { key: "title", label: "عنوان العرض" },
+  { key: "description", label: "وصف العرض", multiline: true },
+  { key: "badge", label: "شارة قصيرة (اختياري، مثل: عرض محدود)" },
+];
 
-const TESTIMONIALS_FIELD: SettingField = {
-  key: "testimonials",
-  label: 'آراء العملاء (JSON — مصفوفة من {"name","role","quote"})',
-  type: "textarea",
-};
+const TESTIMONIAL_FIELDS: ListItemField[] = [
+  { key: "name", label: "اسم العميل" },
+  { key: "role", label: "صفة العميل (اختياري)" },
+  { key: "quote", label: "نص الرأي", multiline: true },
+];
 
-const FAQ_FIELD: SettingField = {
-  key: "faq_items",
-  label: 'الأسئلة الشائعة (JSON — مصفوفة من {"question","answer"})',
-  type: "textarea",
-};
+const FAQ_FIELDS: ListItemField[] = [
+  { key: "question", label: "السؤال" },
+  { key: "answer", label: "الإجابة", multiline: true },
+];
+
+function parseList(raw: string | undefined): Record<string, string>[] {
+  try {
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function ListEditor({
+  fields,
+  addLabel,
+  items,
+  onChange,
+  onSave,
+}: {
+  fields: ListItemField[];
+  addLabel: string;
+  items: Record<string, string>[];
+  onChange: (items: Record<string, string>[]) => void;
+  onSave: () => void;
+}) {
+  function updateItem(i: number, key: string, value: string) {
+    onChange(items.map((it, idx) => (idx === i ? { ...it, [key]: value } : it)));
+  }
+
+  return (
+    <div className="space-y-4">
+      {items.length === 0 && <p className="text-sm text-slate">لا توجد عناصر حتى الآن.</p>}
+      {items.map((item, i) => (
+        <div key={i} className="rounded-sm border border-line p-3 space-y-3 relative">
+          <button
+            type="button"
+            onClick={() => onChange(items.filter((_, idx) => idx !== i))}
+            className="absolute top-2 left-2 text-slate hover:text-loss"
+            aria-label="حذف"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+          {fields.map((f) => (
+            <div key={f.key}>
+              <label className="text-xs text-slate">{f.label}</label>
+              {f.multiline ? (
+                <Textarea rows={3} value={item[f.key] || ""} onChange={(e) => updateItem(i, f.key, e.target.value)} />
+              ) : (
+                <Input value={item[f.key] || ""} onChange={(e) => updateItem(i, f.key, e.target.value)} />
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+      <div className="flex gap-3">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => onChange([...items, Object.fromEntries(fields.map((f) => [f.key, ""]))])}
+        >
+          <span className="flex items-center gap-1.5"><Plus className="h-4 w-4" /> {addLabel}</span>
+        </Button>
+        <Button type="button" onClick={onSave}>حفظ</Button>
+      </div>
+    </div>
+  );
+}
 
 export default function AdminSettingsPage() {
   const [values, setValues] = useState<Record<string, string>>({});
@@ -68,12 +139,12 @@ export default function AdminSettingsPage() {
       });
   }, []);
 
-  async function saveKey(key: string, label: string) {
+  async function saveKey(key: string, label: string, valueOverride?: string) {
     setStatus(null);
     await fetch("/api/admin/settings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key, value: values[key] || "" }),
+      body: JSON.stringify({ key, value: valueOverride ?? values[key] ?? "" }),
     });
     setStatus(`تم حفظ: ${label}`);
   }
@@ -91,13 +162,6 @@ export default function AdminSettingsPage() {
               <option value="false">مُعطّل</option>
               <option value="true">مُفعّل</option>
             </Select>
-          ) : f.type === "textarea" ? (
-            <Textarea
-              rows={5}
-              placeholder={f.placeholder}
-              value={values[f.key] || ""}
-              onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
-            />
           ) : (
             <Input
               placeholder={f.placeholder}
@@ -108,6 +172,19 @@ export default function AdminSettingsPage() {
         </div>
         <Button variant="secondary" onClick={() => saveKey(f.key, f.label)}>حفظ</Button>
       </div>
+    );
+  }
+
+  function renderList(key: string, label: string, fields: ListItemField[], addLabel: string) {
+    const items = parseList(values[key]);
+    return (
+      <ListEditor
+        fields={fields}
+        addLabel={addLabel}
+        items={items}
+        onChange={(next) => setValues({ ...values, [key]: JSON.stringify(next) })}
+        onSave={() => saveKey(key, label)}
+      />
     );
   }
 
@@ -133,17 +210,17 @@ export default function AdminSettingsPage() {
 
       <div>
         <h2 className="font-display text-lg text-ink mb-3">العروض الخاصة</h2>
-        <Card className="max-w-lg space-y-4">{renderField(OFFERS_FIELD)}</Card>
+        <Card className="max-w-lg">{renderList("special_offers", "العروض الخاصة", OFFER_FIELDS, "إضافة عرض")}</Card>
       </div>
 
       <div>
         <h2 className="font-display text-lg text-ink mb-3">آراء العملاء</h2>
-        <Card className="max-w-lg space-y-4">{renderField(TESTIMONIALS_FIELD)}</Card>
+        <Card className="max-w-lg">{renderList("testimonials", "آراء العملاء", TESTIMONIAL_FIELDS, "إضافة رأي")}</Card>
       </div>
 
       <div>
         <h2 className="font-display text-lg text-ink mb-3">الأسئلة الشائعة</h2>
-        <Card className="max-w-lg space-y-4">{renderField(FAQ_FIELD)}</Card>
+        <Card className="max-w-lg">{renderList("faq_items", "الأسئلة الشائعة", FAQ_FIELDS, "إضافة سؤال")}</Card>
       </div>
 
       {status && <p className="text-sm text-gain">{status}</p>}
