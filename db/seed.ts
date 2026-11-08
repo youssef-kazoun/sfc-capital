@@ -326,7 +326,7 @@ async function main() {
   ]);
 
   console.log("Seed complete.");
-  console.log("Demo logins (password: Password123!):");
+  console.log("Demo accounts created (known password - run: npm run admin:set to disable them):");
   console.log("  admin@sfccapital.com (ADMIN)");
   console.log("  analyst@sfccapital.com (ANALYST)");
   console.log("  customer@sfccapital.com (CUSTOMER)");

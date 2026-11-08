@@ -40,15 +40,18 @@ npm run dev
 
 Visit http://localhost:3000.
 
-### Demo accounts
+### Admin account (important)
 
-All demo accounts use the password `Password123!`:
+`db:seed` creates demo accounts with a publicly known password. **Never leave
+them active on a live site.** Right after seeding, create your own admin and
+disable the demo accounts:
 
-| Email | Role |
-|---|---|
-| admin@sfccapital.com | ADMIN |
-| analyst@sfccapital.com | ANALYST |
-| customer@sfccapital.com | CUSTOMER |
+```bash
+npm run admin:set -- you@example.com 'a-long-strong-password' 'Your Name'
+```
+
+Use single quotes around the password in PowerShell. The password must be at
+least 10 characters. Do not run `db:seed` again on a production database.
 
 ## Deploying for free
 

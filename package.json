@@ -9,7 +9,8 @@
     "db:seed": "tsx db/seed.ts",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "admin:set": "tsx db/set-admin.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
