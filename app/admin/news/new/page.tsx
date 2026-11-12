@@ -6,13 +6,18 @@ import NewsForm, { NewsFormValues } from "@/components/admin/news-form";
 export default function NewNewsPage() {
   const router = useRouter();
 
-  async function handleSubmit(values: NewsFormValues) {
+  async function handleSubmit(values: NewsFormValues): Promise<string | null> {
     const res = await fetch("/api/admin/news", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
     });
-    if (res.ok) router.push("/admin/news");
+    if (res.ok) {
+      router.push("/admin/news");
+      return null;
+    }
+    const data = await res.json().catch(() => ({}));
+    return data.error || "تعذّر حفظ المقال. حاول مرة أخرى.";
   }
 
   return (

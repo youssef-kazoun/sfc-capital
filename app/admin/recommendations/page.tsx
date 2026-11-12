@@ -51,6 +51,17 @@ export default function AdminRecommendationsPage() {
     load();
   }
 
+  async function addNote(id: string) {
+    const note = prompt("اكتب نص التحديث (يظهر في صفحة التوصية للمشتركين):");
+    if (!note || !note.trim()) return;
+    await fetch(`/api/admin/recommendations/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note: note.trim() }),
+    });
+    alert("تم نشر التحديث.");
+  }
+
   async function remove(id: string) {
     if (!confirm("حذف هذه التوصية؟")) return;
     setRows((r) => r?.filter((row) => row.id !== id) || null);
@@ -79,6 +90,9 @@ export default function AdminRecommendationsPage() {
               {r.entryPrice} ← {r.targetPrice}
             </div>
             <Badge tone={r.status === "OPEN" ? "gain" : "neutral"}>{STATUS_LABELS[r.status] || r.status}</Badge>
+            <button onClick={() => addNote(r.id)} className="text-xs text-gold">
+              إضافة تحديث
+            </button>
             {r.status === "OPEN" && (
               <button onClick={() => closeRec(r.id)} className="text-xs text-gold">
                 إغلاق

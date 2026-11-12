@@ -15,22 +15,29 @@ export default function EditNewsPage() {
       .then((data) =>
         setInitial({
           title: data.title,
-          titleAr: data.titleAr || "",
           excerpt: data.excerpt,
           content: data.content,
           category: data.category,
+          market: data.market || "",
+          stockId: data.stockId || "",
+          coverImage: data.coverImage || "",
           published: data.published,
         })
       );
   }, [params.id]);
 
-  async function handleSubmit(values: NewsFormValues) {
+  async function handleSubmit(values: NewsFormValues): Promise<string | null> {
     const res = await fetch(`/api/admin/news/${params.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
     });
-    if (res.ok) router.push("/admin/news");
+    if (res.ok) {
+      router.push("/admin/news");
+      return null;
+    }
+    const data = await res.json().catch(() => ({}));
+    return data.error || "تعذّر حفظ التعديل. حاول مرة أخرى.";
   }
 
   if (!initial) return <p className="text-slate">جاري التحميل...</p>;

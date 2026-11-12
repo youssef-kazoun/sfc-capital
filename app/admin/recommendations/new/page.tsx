@@ -14,6 +14,7 @@ export default function NewRecommendationPage() {
   const router = useRouter();
   const [stocks, setStocks] = useState<StockOption[]>([]);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     stockId: "",
     action: "BUY",
@@ -38,7 +39,12 @@ export default function NewRecommendationPage() {
       body: JSON.stringify(form),
     });
     setBusy(false);
-    if (res.ok) router.push("/admin/recommendations");
+    if (res.ok) {
+      router.push("/admin/recommendations");
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error || "تعذّر حفظ التوصية. تأكد من اختيار السهم وتعبئة كل الأسعار.");
+    }
   }
 
   return (
@@ -96,6 +102,7 @@ export default function NewRecommendationPage() {
           <label className="text-xs text-slate">الأسباب</label>
           <Textarea rows={4} value={form.rationale} onChange={(e) => setForm({ ...form, rationale: e.target.value })} required />
         </div>
+        {error && <p className="text-sm text-loss">{error}</p>}
         <Button type="submit" disabled={busy}>{busy ? "جاري الحفظ..." : "إنشاء التوصية"}</Button>
       </form>
     </div>

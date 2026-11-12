@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db, schema } from "@/db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { getMarketDataProvider } from "@/services/market-data";
 import { checkShariahCompliance } from "@/lib/shariah";
 import PriceChart from "@/components/site/price-chart";
@@ -39,17 +39,21 @@ export default async function StockDetailPage({
   const provider = getMarketDataProvider();
   const history = await provider.getHistory(stock.symbol, 90);
 
-  const relatedNewsLinks = await db
-    .select({ newsId: schema.newsArticleStocks.newsId })
+  // Only published articles linked to this stock, newest first (drafts must never leak).
+  const relatedNews = await db
+    .select({
+      id: schema.newsArticles.id,
+      slug: schema.newsArticles.slug,
+      title: schema.newsArticles.title,
+      excerpt: schema.newsArticles.excerpt,
+      category: schema.newsArticles.category,
+      publishedAt: schema.newsArticles.publishedAt,
+    })
     .from(schema.newsArticleStocks)
-    .where(eq(schema.newsArticleStocks.stockId, stock.id));
-
-  const relatedNews = relatedNewsLinks.length
-    ? await db
-        .select()
-        .from(schema.newsArticles)
-        .where(eq(schema.newsArticles.id, relatedNewsLinks[0].newsId))
-    : [];
+    .innerJoin(schema.newsArticles, eq(schema.newsArticleStocks.newsId, schema.newsArticles.id))
+    .where(and(eq(schema.newsArticleStocks.stockId, stock.id), eq(schema.newsArticles.published, true)))
+    .orderBy(desc(schema.newsArticles.publishedAt))
+    .limit(6);
 
   const shariah = checkShariahCompliance({
     sector: stock.sector,
